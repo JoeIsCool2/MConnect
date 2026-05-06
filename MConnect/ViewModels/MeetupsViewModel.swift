@@ -21,7 +21,12 @@ final class MeetupsViewModel {
         let base = meetups
         guard !q.isEmpty else { return base }
         return base.filter { m in
-            [m.title, m.description, m.location]
+            [
+                m.title,
+                m.description,
+                m.location,
+                m.programTag.rawValue
+            ]
                 .joined(separator: " ")
                 .lowercased()
                 .contains(q)

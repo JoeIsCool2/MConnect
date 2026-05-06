@@ -7,6 +7,24 @@ import SwiftUI
 
 struct ProjectsListView: View {
     @Bindable var viewModel: ProjectsViewModel
+    let segment: DiscoverSegment
+    var onCompose: () -> Void
+
+    private var accent: Color {
+        AppTheme.categoryColor(for: segment)
+    }
+
+    private var featuredProjects: [CompletedProject] {
+        viewModel.filteredProjects
+            .filter { ($0.imageURL ?? "").isEmpty == false }
+            .sorted { $0.postedAt > $1.postedAt }
+            .prefix(8)
+            .map { $0 }
+    }
+
+    private var buckets: [(label: String, items: [CompletedProject])] {
+        DiscoverDateGroup.buckets(viewModel.filteredProjects) { $0.postedAt }
+    }
 
     var body: some View {
         Group {
@@ -14,44 +32,55 @@ struct ProjectsListView: View {
                 EmptyStateView(
                     title: "No projects yet",
                     message: "Share something you have completed and the tools you used.",
-                    systemImage: "folder.badge.gear"
+                    systemImage: "folder.badge.gear",
+                    accentTint: accent,
+                    actionLabel: "Share a project",
+                    action: onCompose
                 )
-                .padding(.top, 24)
             } else {
-                List(viewModel.filteredProjects) { project in
+                LazyVStack(spacing: AppTheme.Layout.sectionGap) {
+                    DiscoverFeaturedCarousel(
+                        eyebrow: "Highlights",
+                        title: "Latest showcase",
+                        accent: accent,
+                        items: featuredProjects
+                    ) { project in
+                        NavigationLink {
+                            ProjectDetailView(project: project)
+                        } label: {
+                            DiscoverProjectFeaturedCard(project: project)
+                        }
+                        .buttonStyle(.plain)
+                    }
+
+                    ForEach(Array(buckets.enumerated()), id: \.offset) { _, bucket in
+                        bucketSection(bucket)
+                    }
+                }
+                .padding(.bottom, AppTheme.Layout.scrollBottomInset)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func bucketSection(_ bucket: (label: String, items: [CompletedProject])) -> some View {
+        VStack(alignment: .leading, spacing: AppTheme.Layout.headerToContent) {
+            Text(bucket.label)
+                .font(.caption.weight(.semibold).smallCaps())
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, AppTheme.screenPadding)
+
+            LazyVStack(spacing: AppTheme.Spacing.md) {
+                ForEach(bucket.items) { project in
                     NavigationLink {
                         ProjectDetailView(project: project)
                     } label: {
                         ProjectRowView(project: project)
                     }
-                    .listRowInsets(EdgeInsets(top: 8, leading: 14, bottom: 8, trailing: 14))
-                    .listRowSeparator(.hidden)
+                    .buttonStyle(.plain)
                 }
-                .listStyle(.plain)
-                .scrollContentBackground(.hidden)
-                .background(Color(.systemGroupedBackground))
             }
+            .padding(.horizontal, AppTheme.screenPadding)
         }
-        .searchable(text: $viewModel.searchText, prompt: "Search projects")
-        .refreshable {
-            await viewModel.loadProjects()
-        }
-        .overlay {
-            if viewModel.isLoading {
-                ProgressView()
-            }
-        }
-        .alert("Error", isPresented: errorBinding) {
-            Button("OK", role: .cancel) { viewModel.errorMessage = nil }
-        } message: {
-            Text(viewModel.errorMessage ?? "")
-        }
-    }
-
-    private var errorBinding: Binding<Bool> {
-        Binding(
-            get: { viewModel.errorMessage != nil },
-            set: { if !$0 { viewModel.errorMessage = nil } }
-        )
     }
 }

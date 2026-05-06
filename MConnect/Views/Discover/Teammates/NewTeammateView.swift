@@ -12,14 +12,20 @@ struct NewTeammateView: View {
     @State private var title = ""
     @State private var descriptionText = ""
     @State private var skillsText = ""
-    @State private var programTag: Program = .iosDevelopment
+    @State private var programTag: Program = .iosAppDevelopment
     @State private var contactEmail = ""
     @State private var hasDeadline = false
     @State private var deadline = Date()
 
     var body: some View {
         NavigationStack {
-            Form {
+            VStack(spacing: 0) {
+                ComposeHeaderStrip(
+                    segment: .teammates,
+                    title: "Teammate request",
+                    subtitle: "Spell out roles, stacks, or meeting cadence."
+                )
+                Form {
                 Section("Request") {
                     TextField("Title", text: $title)
                     Picker("Program tag", selection: $programTag) {
@@ -37,6 +43,7 @@ struct NewTeammateView: View {
                     if hasDeadline {
                         DatePicker("Deadline", selection: $deadline, displayedComponents: .date)
                     }
+                }
                 }
             }
             .navigationTitle("New request")

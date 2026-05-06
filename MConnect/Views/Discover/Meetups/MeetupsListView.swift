@@ -7,6 +7,26 @@ import SwiftUI
 
 struct MeetupsListView: View {
     @Bindable var viewModel: MeetupsViewModel
+    let segment: DiscoverSegment
+    var onCompose: () -> Void
+
+    private var accent: Color {
+        AppTheme.categoryColor(for: segment)
+    }
+
+    private var featuredMeetups: [Meetup] {
+        let now = Date()
+        let weekEnd = now.addingTimeInterval(7 * 86400)
+        return viewModel.filteredMeetups
+            .filter { $0.date >= now && $0.date <= weekEnd }
+            .sorted { $0.date < $1.date }
+            .prefix(8)
+            .map { $0 }
+    }
+
+    private var buckets: [(label: String, items: [Meetup])] {
+        DiscoverDateGroup.buckets(viewModel.filteredMeetups) { $0.date }
+    }
 
     var body: some View {
         Group {
@@ -14,44 +34,55 @@ struct MeetupsListView: View {
                 EmptyStateView(
                     title: "No meetups yet",
                     message: "Plan a place and time to meet other students.",
-                    systemImage: "mappin.and.ellipse"
+                    systemImage: "mappin.and.ellipse",
+                    accentTint: accent,
+                    actionLabel: "Plan a meetup",
+                    action: onCompose
                 )
-                .padding(.top, 24)
             } else {
-                List(viewModel.filteredMeetups) { meetup in
+                LazyVStack(spacing: AppTheme.Layout.sectionGap) {
+                    DiscoverFeaturedCarousel(
+                        eyebrow: "Highlights",
+                        title: "This week",
+                        accent: accent,
+                        items: featuredMeetups
+                    ) { meetup in
+                        NavigationLink {
+                            MeetupDetailView(meetup: meetup)
+                        } label: {
+                            DiscoverMeetupFeaturedCard(meetup: meetup)
+                        }
+                        .buttonStyle(.plain)
+                    }
+
+                    ForEach(Array(buckets.enumerated()), id: \.offset) { _, bucket in
+                        bucketSection(bucket)
+                    }
+                }
+                .padding(.bottom, AppTheme.Layout.scrollBottomInset)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func bucketSection(_ bucket: (label: String, items: [Meetup])) -> some View {
+        VStack(alignment: .leading, spacing: AppTheme.Layout.headerToContent) {
+            Text(bucket.label)
+                .font(.caption.weight(.semibold).smallCaps())
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, AppTheme.screenPadding)
+
+            LazyVStack(spacing: AppTheme.Spacing.md) {
+                ForEach(bucket.items) { meetup in
                     NavigationLink {
                         MeetupDetailView(meetup: meetup)
                     } label: {
                         MeetupRowView(meetup: meetup)
                     }
-                    .listRowInsets(EdgeInsets(top: 8, leading: 14, bottom: 8, trailing: 14))
-                    .listRowSeparator(.hidden)
+                    .buttonStyle(.plain)
                 }
-                .listStyle(.plain)
-                .scrollContentBackground(.hidden)
-                .background(Color(.systemGroupedBackground))
             }
+            .padding(.horizontal, AppTheme.screenPadding)
         }
-        .searchable(text: $viewModel.searchText, prompt: "Search meetups")
-        .refreshable {
-            await viewModel.loadMeetups()
-        }
-        .overlay {
-            if viewModel.isLoading {
-                ProgressView()
-            }
-        }
-        .alert("Error", isPresented: errorBinding) {
-            Button("OK", role: .cancel) { viewModel.errorMessage = nil }
-        } message: {
-            Text(viewModel.errorMessage ?? "")
-        }
-    }
-
-    private var errorBinding: Binding<Bool> {
-        Binding(
-            get: { viewModel.errorMessage != nil },
-            set: { if !$0 { viewModel.errorMessage = nil } }
-        )
     }
 }

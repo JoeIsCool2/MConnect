@@ -14,14 +14,20 @@ struct NewProjectView: View {
     @State private var title = ""
     @State private var descriptionText = ""
     @State private var toolsText = ""
-    @State private var programTag: Program = .iosDevelopment
+    @State private var programTag: Program = .iosAppDevelopment
     @State private var projectURL = ""
     @State private var pickedItem: PhotosPickerItem?
     @State private var image: UIImage?
 
     var body: some View {
         NavigationStack {
-            Form {
+            VStack(spacing: 0) {
+                ComposeHeaderStrip(
+                    segment: .projects,
+                    title: "New completed project",
+                    subtitle: "Highlight tools, screenshots, or links."
+                )
+                Form {
                 Section("Project") {
                     TextField("Title", text: $title)
                     Picker("Program tag", selection: $programTag) {
@@ -46,6 +52,7 @@ struct NewProjectView: View {
                             .scaledToFit()
                             .frame(maxHeight: 180)
                     }
+                }
                 }
             }
             .navigationTitle("New project")

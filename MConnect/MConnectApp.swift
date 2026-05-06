@@ -10,6 +10,7 @@ struct MConnectApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
+                .tint(AppTheme.brandMaroon)
         }
     }
 }

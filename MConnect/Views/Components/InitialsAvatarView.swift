@@ -8,6 +8,7 @@ import SwiftUI
 struct InitialsAvatarView: View {
     let name: String
     var size: CGFloat = 52
+    var borderColor: Color = AppTheme.brandWhite
 
     private var initials: String {
         let parts = name.split(separator: " ").filter { !$0.isEmpty }
@@ -23,8 +24,9 @@ struct InitialsAvatarView: View {
     var body: some View {
         Text(initials)
             .font(.system(size: size * 0.35, weight: .semibold))
+            .foregroundStyle(AppTheme.brandWhite)
             .frame(width: size, height: size)
-            .background(Color.accentColor.opacity(0.2), in: Circle())
-            .foregroundStyle(.primary)
+            .background(AppTheme.brandMaroon, in: Circle())
+            .overlay(Circle().strokeBorder(borderColor, lineWidth: 3))
     }
 }

@@ -7,51 +7,87 @@ import SwiftUI
 
 struct JobsListView: View {
     @Bindable var viewModel: JobsViewModel
+    let segment: DiscoverSegment
+    var onCompose: () -> Void
+
+    private var accent: Color {
+        AppTheme.categoryColor(for: segment)
+    }
+
+    private var featuredJobs: [JobListing] {
+        let weekEnd = Date().addingTimeInterval(7 * 86400)
+        let now = Date()
+        return viewModel.filteredJobs
+            .filter {
+                guard let d = $0.deadline else { return false }
+                return d >= now && d <= weekEnd
+            }
+            .sorted {
+                ($0.deadline ?? .distantFuture) < ($1.deadline ?? .distantFuture)
+            }
+            .prefix(8)
+            .map { $0 }
+    }
+
+    private var buckets: [(label: String, items: [JobListing])] {
+        DiscoverDateGroup.buckets(viewModel.filteredJobs) { $0.postedAt }
+    }
 
     var body: some View {
         Group {
             if viewModel.filteredJobs.isEmpty && !viewModel.isLoading {
                 EmptyStateView(
-                    title: "No jobs yet",
-                    message: "Tap + in Discover to post a job listing.",
-                    systemImage: "briefcase"
+                    title: "No shared openings yet",
+                    message: "Post a role you found, can’t take, or that fits another program—so classmates can apply.",
+                    systemImage: "briefcase",
+                    accentTint: accent,
+                    actionLabel: "Share an opening",
+                    action: onCompose
                 )
-                .padding(.top, 24)
             } else {
-                List(viewModel.filteredJobs) { job in
+                LazyVStack(spacing: AppTheme.Layout.sectionGap) {
+                    DiscoverFeaturedCarousel(
+                        eyebrow: "Highlights",
+                        title: "Deadlines this week",
+                        accent: accent,
+                        items: featuredJobs
+                    ) { job in
+                        NavigationLink {
+                            JobDetailView(job: job)
+                        } label: {
+                            DiscoverJobFeaturedCard(job: job)
+                        }
+                        .buttonStyle(.plain)
+                    }
+
+                    ForEach(Array(buckets.enumerated()), id: \.offset) { _, bucket in
+                        bucketSection(bucket)
+                    }
+                }
+                .padding(.bottom, AppTheme.Layout.scrollBottomInset)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func bucketSection(_ bucket: (label: String, items: [JobListing])) -> some View {
+        VStack(alignment: .leading, spacing: AppTheme.Layout.headerToContent) {
+            Text(bucket.label)
+                .font(.caption.weight(.semibold).smallCaps())
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, AppTheme.screenPadding)
+
+            LazyVStack(spacing: AppTheme.Spacing.md) {
+                ForEach(bucket.items) { job in
                     NavigationLink {
                         JobDetailView(job: job)
                     } label: {
                         JobRowView(job: job)
                     }
-                    .listRowInsets(EdgeInsets(top: 8, leading: 14, bottom: 8, trailing: 14))
-                    .listRowSeparator(.hidden)
+                    .buttonStyle(.plain)
                 }
-                .listStyle(.plain)
-                .scrollContentBackground(.hidden)
-                .background(Color(.systemGroupedBackground))
             }
+            .padding(.horizontal, AppTheme.screenPadding)
         }
-        .searchable(text: $viewModel.searchText, prompt: "Search jobs")
-        .refreshable {
-            await viewModel.loadJobs()
-        }
-        .overlay {
-            if viewModel.isLoading {
-                ProgressView()
-            }
-        }
-        .alert("Error", isPresented: errorBinding) {
-            Button("OK", role: .cancel) { viewModel.errorMessage = nil }
-        } message: {
-            Text(viewModel.errorMessage ?? "")
-        }
-    }
-
-    private var errorBinding: Binding<Bool> {
-        Binding(
-            get: { viewModel.errorMessage != nil },
-            set: { if !$0 { viewModel.errorMessage = nil } }
-        )
     }
 }

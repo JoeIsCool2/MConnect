@@ -13,8 +13,22 @@ final class EventsViewModel {
 
     var events: [Event] = []
     var selectedCampus: Campus?
+    /// Client-side filter for titles, descriptions, and campus names.
+    var searchText = ""
     var isLoading = false
     var errorMessage: String?
+
+    var displayedEvents: [Event] {
+        let q = searchText.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let base = events
+        guard !q.isEmpty else { return base }
+        return base.filter { event in
+            [event.title, event.description, event.campus.rawValue]
+                .joined(separator: " ")
+                .lowercased()
+                .contains(q)
+        }
+    }
 
     func loadEvents() async {
         errorMessage = nil

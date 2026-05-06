@@ -21,7 +21,14 @@ final class JobsViewModel {
         let base = jobs
         guard !q.isEmpty else { return base }
         return base.filter { job in
-            [job.title, job.role, job.company, job.location, job.description]
+            [
+                job.title,
+                job.role,
+                job.company,
+                job.location,
+                job.description,
+                job.programTag.rawValue
+            ]
                 .joined(separator: " ")
                 .lowercased()
                 .contains(q)

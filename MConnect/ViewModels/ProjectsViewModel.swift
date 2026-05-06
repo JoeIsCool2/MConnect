@@ -23,7 +23,12 @@ final class ProjectsViewModel {
         guard !q.isEmpty else { return base }
         return base.filter { project in
             let tools = project.toolsUsed.joined(separator: " ")
-            return [project.title, project.description, tools]
+            return [
+                project.title,
+                project.description,
+                tools,
+                project.programTag.rawValue
+            ]
                 .joined(separator: " ")
                 .lowercased()
                 .contains(q)

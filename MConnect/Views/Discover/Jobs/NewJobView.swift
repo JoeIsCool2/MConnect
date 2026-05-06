@@ -13,7 +13,7 @@ struct NewJobView: View {
     @State private var role = ""
     @State private var company = ""
     @State private var location = ""
-    @State private var programTag: Program = .iosDevelopment
+    @State private var programTag: Program = .iosAppDevelopment
     @State private var descriptionText = ""
     @State private var contactEmail = ""
     @State private var hasDeadline = false
@@ -21,20 +21,26 @@ struct NewJobView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section("Job") {
-                    TextField("Title", text: $title)
-                    TextField("Role", text: $role)
-                    TextField("Company / employer", text: $company)
+            VStack(spacing: 0) {
+                ComposeHeaderStrip(
+                    segment: .jobs,
+                    title: "Share an opening",
+                    subtitle: "Something you found, won’t pursue, or that fits another program—not official MTECH HR."
+                )
+                Form {
+                Section("Opening") {
+                    TextField("Title", text: $title, prompt: Text("e.g. Part-time lab assistant"))
+                    TextField("Role / title", text: $role, prompt: Text("What the employer calls the role"))
+                    TextField("Company or team", text: $company)
                     TextField("Location", text: $location)
-                    Picker("Program tag", selection: $programTag) {
+                    Picker("Best for program", selection: $programTag) {
                         ForEach(Program.allCases) { p in
                             Text(p.rawValue).tag(p)
                         }
                     }
                 }
                 Section("Details") {
-                    TextField("Description", text: $descriptionText, axis: .vertical)
+                    TextField("How you found it & why you’re sharing", text: $descriptionText, axis: .vertical)
                         .lineLimit(3 ... 8)
                     TextField("Contact email", text: $contactEmail)
                         .textInputAutocapitalization(.never)
@@ -44,14 +50,15 @@ struct NewJobView: View {
                         DatePicker("Deadline", selection: $deadline, displayedComponents: .date)
                     }
                 }
+                }
             }
-            .navigationTitle("New job")
+            .navigationTitle("Share opening")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Post") {
+                    Button("Share") {
                         Task {
                             await viewModel.createJob(
                                 title: title,

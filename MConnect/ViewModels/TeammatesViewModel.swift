@@ -22,7 +22,12 @@ final class TeammatesViewModel {
         guard !q.isEmpty else { return base }
         return base.filter { r in
             let skills = r.neededSkills.joined(separator: " ")
-            return [r.title, r.description, skills]
+            return [
+                r.title,
+                r.description,
+                skills,
+                r.programTag.rawValue
+            ]
                 .joined(separator: " ")
                 .lowercased()
                 .contains(q)

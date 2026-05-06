@@ -8,38 +8,135 @@ import SwiftUI
 struct ProjectRowView: View {
     let project: CompletedProject
 
+    private var accent: Color { AppTheme.projectsColor }
+
+    private var hasShowcaseImage: Bool {
+        guard let s = project.imageURL, !s.isEmpty, URL(string: s) != nil else { return false }
+        return true
+    }
+
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            if let imageURL = project.imageURL,
-               let url = URL(string: imageURL) {
+        if hasShowcaseImage {
+            imageForwardCard
+        } else {
+            compactCard
+        }
+    }
+
+    private var imageForwardCard: some View {
+        CategoryAccentCard(segment: .projects) {
+            VStack(alignment: .leading, spacing: 0) {
+                Group {
+                    if let imageURL = project.imageURL, let url = URL(string: imageURL) {
+                        AsyncImage(url: url) { phase in
+                            switch phase {
+                            case .success(let image):
+                                image
+                                    .resizable()
+                                    .scaledToFill()
+                            default:
+                                Color(.tertiarySystemFill)
+                                    .overlay { ProgressView() }
+                            }
+                        }
+                    }
+                }
+                .frame(maxWidth: .infinity)
+                .aspectRatio(16 / 9, contentMode: .fill)
+                .clipped()
+
+                VStack(alignment: .leading, spacing: AppTheme.Spacing.md) {
+                    HStack(alignment: .top, spacing: AppTheme.Spacing.sm) {
+                        Image(systemName: CategoryStyle.systemImage(for: .projects))
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(accent)
+                        Text(project.title)
+                            .font(.headline.weight(.semibold))
+                            .foregroundStyle(.primary)
+                            .lineLimit(2)
+                            .minimumScaleFactor(0.9)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+
+                    Text(project.toolsUsed.prefix(3).joined(separator: ", "))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+
+                    WrappingHStack(horizontalSpacing: AppTheme.Spacing.sm, verticalSpacing: AppTheme.Spacing.sm) {
+                        MetadataPill(text: project.programTag.rawValue, systemImage: "graduationcap.fill", tint: accent)
+                        MetadataPill(
+                            text: RelativeDateFormatting.compactRelative(project.postedAt),
+                            systemImage: "calendar",
+                            tint: accent
+                        )
+                    }
+                }
+                .padding(AppTheme.Spacing.md)
+            }
+        }
+    }
+
+    private var compactCard: some View {
+        CategoryAccentCard(segment: .projects) {
+            HStack(alignment: .top, spacing: AppTheme.Spacing.md) {
+                thumbnail
+                VStack(alignment: .leading, spacing: AppTheme.Spacing.md) {
+                    HStack(alignment: .top, spacing: AppTheme.Spacing.sm) {
+                        Image(systemName: CategoryStyle.systemImage(for: .projects))
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(accent)
+                        Text(project.title)
+                            .font(.headline.weight(.semibold))
+                            .foregroundStyle(.primary)
+                            .lineLimit(2)
+                            .minimumScaleFactor(0.9)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+
+                    Text(project.toolsUsed.prefix(3).joined(separator: ", "))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+
+                    WrappingHStack(horizontalSpacing: AppTheme.Spacing.sm, verticalSpacing: AppTheme.Spacing.sm) {
+                        MetadataPill(text: project.programTag.rawValue, systemImage: "graduationcap.fill", tint: accent)
+                        MetadataPill(
+                            text: RelativeDateFormatting.compactRelative(project.postedAt),
+                            systemImage: "calendar",
+                            tint: accent
+                        )
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .padding(AppTheme.Spacing.md)
+        }
+    }
+
+    @ViewBuilder private var thumbnail: some View {
+        Group {
+            if let imageURL = project.imageURL, let url = URL(string: imageURL) {
                 AsyncImage(url: url) { phase in
                     switch phase {
                     case .success(let image):
                         image.resizable().scaledToFill()
                     default:
-                        Color.gray.opacity(0.2)
+                        Color(.tertiarySystemFill)
+                            .overlay { ProgressView() }
                     }
                 }
-                .frame(width: 64, height: 64)
-                .clipShape(RoundedRectangle(cornerRadius: 8))
             } else {
-                Image(systemName: "photo")
-                    .frame(width: 64, height: 64)
-                    .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 8))
-            }
-            VStack(alignment: .leading, spacing: 6) {
-                Text(project.title)
-                    .font(.headline)
-                Text(project.toolsUsed.joined(separator: ", "))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(2)
-                Text(project.programTag.rawValue)
-                    .font(.caption2)
-                    .foregroundStyle(.tertiary)
+                DesignerPlaceholderView(
+                    slotDescription: "project thumbnail",
+                    minHeight: 96,
+                    tint: AppTheme.projectsColor
+                )
             }
         }
-        .padding(12)
-        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 14))
+        .frame(width: 96, height: 96)
+        .clipShape(RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous))
     }
 }

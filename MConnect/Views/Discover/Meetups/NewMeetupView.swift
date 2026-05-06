@@ -13,12 +13,14 @@ struct NewMeetupView: View {
     @State private var descriptionText = ""
     @State private var location = ""
     @State private var date = Date()
-    @State private var programTag: Program = .iosDevelopment
+    @State private var programTag: Program = .iosAppDevelopment
     @State private var contactEmail = ""
 
     var body: some View {
         NavigationStack {
-            Form {
+            VStack(spacing: 0) {
+                ComposeHeaderStrip(segment: .meetups, title: "New meetup", subtitle: "Pick a vibe, snack spot, or study nook.")
+                Form {
                 Section("Meetup") {
                     TextField("Title", text: $title)
                     TextField("Location", text: $location)
@@ -35,6 +37,7 @@ struct NewMeetupView: View {
                     TextField("Contact email", text: $contactEmail)
                         .textInputAutocapitalization(.never)
                         .keyboardType(.emailAddress)
+                }
                 }
             }
             .navigationTitle("New meetup")

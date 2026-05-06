@@ -10,15 +10,39 @@ struct ProfileEditView: View {
     @Environment(\.dismiss) private var dismiss
 
     @State private var name = ""
-    @State private var program: Program = .iosDevelopment
+    @State private var program: Program = .iosAppDevelopment
     @State private var skillsText = ""
     @State private var bio = ""
 
     var body: some View {
         NavigationStack {
             Form {
+                Section {
+                    VStack(alignment: .leading, spacing: AppTheme.Spacing.sm) {
+                        Text("Profile photo")
+                            .font(AppTheme.eyebrow)
+                            .foregroundStyle(AppTheme.brandMaroon)
+                        Text("Update your portrait")
+                            .font(AppTheme.sectionTitle)
+                        Text("Portrait upload arrives when design + Firebase storage are wired up.")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                        DesignerPlaceholderView(
+                            slotDescription: "Profile photo placeholder",
+                            minHeight: 140,
+                            tint: AppTheme.brandMaroon
+                        )
+                    }
+                    .padding(.vertical, AppTheme.Spacing.xs)
+                    .listRowInsets(EdgeInsets(top: AppTheme.Spacing.md, leading: AppTheme.Spacing.lg, bottom: AppTheme.Spacing.md, trailing: AppTheme.Spacing.lg))
+                    .listRowBackground(Color.clear)
+                }
+
                 ProfileFormFields(name: $name, program: $program, skillsText: $skillsText, bio: $bio)
             }
+            .scrollDismissesKeyboard(.interactively)
+            .scrollContentBackground(.hidden)
+            .background(Color(.systemGroupedBackground))
             .navigationTitle("Edit profile")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -43,6 +67,7 @@ struct ProfileEditView: View {
                         }
                     }
                     .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    .bold()
                 }
             }
             .onAppear {

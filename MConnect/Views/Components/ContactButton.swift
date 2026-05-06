@@ -16,8 +16,11 @@ struct ContactButton: View {
             mailtoURL.flatMap { openURL($0) }
         } label: {
             Label("Contact", systemImage: "envelope.fill")
+                .frame(maxWidth: .infinity)
         }
         .buttonStyle(.borderedProminent)
+        .controlSize(.large)
+        .tint(AppTheme.brandMaroon)
         .disabled(email.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
     }
 
