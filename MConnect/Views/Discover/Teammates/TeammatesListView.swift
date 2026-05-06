@@ -74,12 +74,7 @@ struct TeammatesListView: View {
 
             LazyVStack(spacing: AppTheme.Spacing.md) {
                 ForEach(bucket.items) { request in
-                    NavigationLink {
-                        TeammateDetailView(request: request)
-                    } label: {
-                        TeammateRowView(request: request)
-                    }
-                    .buttonStyle(.plain)
+                    TeammateRowView(request: request)
                 }
             }
             .padding(.horizontal, AppTheme.screenPadding)

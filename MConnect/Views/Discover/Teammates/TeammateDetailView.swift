@@ -11,6 +11,10 @@ struct TeammateDetailView: View {
     @State private var connectVM = ConnectViewModel()
     @State private var posterChatPayload: PosterChatPayload?
 
+    private var isOwnPost: Bool {
+        request.authorId == FirebaseManager.shared.currentUserId
+    }
+
     var body: some View {
         ScrollView {
             VStack(spacing: AppTheme.Layout.sectionGap) {
@@ -19,8 +23,9 @@ struct TeammateDetailView: View {
                     title: request.title,
                     subtitle: request.programTag.rawValue,
                     category: .teammates,
+                    backgroundImageAsset: "hero_teammates",
                     minHeight: 240,
-                    slotDescription: "Teammate request hero artwork"
+                    slotDescription: nil
                 )
                 .padding(.horizontal, AppTheme.screenPadding)
 
@@ -54,35 +59,31 @@ struct TeammateDetailView: View {
                             .font(.body)
                             .fixedSize(horizontal: false, vertical: true)
 
-                        if request.authorId != FirebaseManager.shared.currentUserId {
-                            Button {
-                                Task {
-                                    let skills = request.neededSkills.joined(separator: ", ")
-                                    let ctx = ChatPostContext(
-                                        postId: request.id,
-                                        postType: "teammate",
-                                        postTitle: request.title,
-                                        postSubtitle: skills
-                                    )
-                                    let draft = "Hi — saw your teammate request \"\(request.title)\". I might be a fit because…"
-                                    if let thread = await connectVM.openDirectThread(with: request.authorId, post: ctx) {
-                                        posterChatPayload = PosterChatPayload(thread: thread, initialDraft: draft)
-                                    }
+                        Button {
+                            guard !isOwnPost else { return }
+                            Task {
+                                let skills = request.neededSkills.joined(separator: ", ")
+                                let ctx = ChatPostContext(
+                                    postId: request.id,
+                                    postType: "teammate",
+                                    postTitle: request.title,
+                                    postSubtitle: skills
+                                )
+                                let draft = "Hi — saw your teammate request \"\(request.title)\". I might be a fit because…"
+                                if let thread = await connectVM.openDirectThread(with: request.authorId, post: ctx) {
+                                    posterChatPayload = PosterChatPayload(thread: thread, initialDraft: draft)
                                 }
-                            } label: {
-                                Label("Message poster", systemImage: "bubble.left.and.bubble.right")
-                                    .frame(maxWidth: .infinity)
                             }
-                            .buttonStyle(.bordered)
-                            .tint(AppTheme.teammatesColor)
-                            .padding(.top, AppTheme.Spacing.md)
+                        } label: {
+                            Label("Chat", systemImage: "bubble.left.and.bubble.right.fill")
+                                .frame(maxWidth: .infinity)
                         }
-
-                        ContactButton(
-                            email: request.contactEmail,
-                            subject: "Re: \(request.title)"
-                        )
-                        .padding(.top, AppTheme.Spacing.sm)
+                        .buttonStyle(.borderedProminent)
+                        .controlSize(.large)
+                        .tint(AppTheme.teammatesColor)
+                        .disabled(isOwnPost)
+                        .padding(.top, AppTheme.Spacing.md)
+                        .accessibilityHint(isOwnPost ? "You posted this" : "Message the poster")
                     }
                 }
                 .padding(.horizontal, AppTheme.screenPadding)
@@ -92,10 +93,23 @@ struct TeammateDetailView: View {
         .background(Color(.systemGroupedBackground))
         .navigationTitle("Teammates")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(.visible, for: .navigationBar)
         .sheet(item: $posterChatPayload) { payload in
             NavigationStack {
                 PosterChatContainer(viewModel: connectVM, thread: payload.thread, initialDraft: payload.initialDraft)
             }
         }
+        .alert("Couldn't start chat", isPresented: connectVMChatErrorPresented) {
+            Button("OK", role: .cancel) { connectVM.errorMessage = nil }
+        } message: {
+            Text(connectVM.errorMessage ?? "")
+        }
+    }
+
+    private var connectVMChatErrorPresented: Binding<Bool> {
+        Binding(
+            get: { connectVM.errorMessage != nil },
+            set: { if !$0 { connectVM.errorMessage = nil } }
+        )
     }
 }

@@ -44,6 +44,7 @@ final class AuthViewModel {
         do {
             let user = try await firebase.fetchUser(uid: uid)
             if let user, !user.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                await firebase.seedSampleContentIfNeeded(for: user)
                 authState = .signedIn(user)
             } else {
                 authState = .needsProfile
@@ -108,6 +109,7 @@ final class AuthViewModel {
         )
         do {
             try await firebase.saveUser(user, uid: uid)
+            await firebase.seedSampleContentIfNeeded(for: user)
             authState = .signedIn(user)
         } catch {
             mapError(error)
@@ -138,6 +140,7 @@ final class AuthViewModel {
         )
         do {
             try await firebase.saveUser(user, uid: uid)
+            await firebase.seedSampleContentIfNeeded(for: user)
             authState = .signedIn(user)
         } catch {
             mapError(error)

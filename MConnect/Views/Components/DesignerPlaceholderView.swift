@@ -34,20 +34,34 @@ struct DesignerPlaceholderView: View {
         .accessibilityLabel("Designer placeholder: \(slotDescription)")
     }
 
-    /// Light tints (e.g. white on maroon hero) need a dark subtle fill so the box is visible.
+    /// Light tints (e.g. white on maroon hero): subtle contrasting wash; slightly stronger in dark mode.
     private func resolvedFillColor(for tint: Color) -> Color {
         if isLightTint(tint) {
-            return Color.black.opacity(0.06)
+            return Color(
+                UIColor { trait in
+                    trait.userInterfaceStyle == .dark
+                        ? UIColor.white.withAlphaComponent(0.13)
+                        : UIColor.black.withAlphaComponent(0.07)
+                }
+            )
         }
-        return tint.opacity(0.08)
+        return AppTheme.accentFill(tint, strength: .subtle)
     }
 
     private func resolvedStrokeTint(for tint: Color) -> Color {
-        isLightTint(tint) ? Color.white.opacity(0.55) : tint.opacity(0.5)
+        if isLightTint(tint) {
+            return Color.white.opacity(0.58)
+        }
+        return Color(
+            UIColor { trait in
+                UIColor(tint).withAlphaComponent(trait.userInterfaceStyle == .dark ? 0.50 : 0.42)
+            }
+        )
     }
 
+    /// On neutral cards use primary text; on vibrant heroes keep high-contrast light text.
     private func resolvedTextColor(for tint: Color) -> Color {
-        isLightTint(tint) ? Color.white.opacity(0.96) : tint.opacity(0.92)
+        isLightTint(tint) ? Color.white.opacity(0.97) : Color.primary
     }
 
     private func isLightTint(_ color: Color) -> Bool {

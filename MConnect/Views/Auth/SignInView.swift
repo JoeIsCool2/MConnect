@@ -12,6 +12,12 @@ struct SignInView: View {
     @State private var email = ""
     @State private var password = ""
 
+    private enum Field: Hashable {
+        case email, password
+    }
+
+    @FocusState private var focusedField: Field?
+
     var body: some View {
         VStack(alignment: .leading, spacing: AppTheme.Spacing.lg - 2) {
             VStack(alignment: .leading, spacing: AppTheme.Field.labelSpacing) {
@@ -19,9 +25,12 @@ struct SignInView: View {
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.secondary)
                 TextField("", text: $email)
+                    .focused($focusedField, equals: .email)
                     .textContentType(.username)
                     .textInputAutocapitalization(.never)
                     .keyboardType(.emailAddress)
+                    .submitLabel(.next)
+                    .onSubmit { focusedField = .password }
                     .padding(.horizontal, AppTheme.Field.horizontalPadding)
                     .padding(.vertical, AppTheme.Field.verticalPadding)
                     .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: AppTheme.Field.cornerRadius, style: .continuous))
@@ -35,7 +44,10 @@ struct SignInView: View {
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.secondary)
                 SecureField("", text: $password)
+                    .focused($focusedField, equals: .password)
                     .textContentType(.password)
+                    .submitLabel(.go)
+                    .onSubmit { Task { await performSignIn() } }
                     .padding(.horizontal, AppTheme.Field.horizontalPadding)
                     .padding(.vertical, AppTheme.Field.verticalPadding)
                     .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: AppTheme.Field.cornerRadius, style: .continuous))
@@ -45,13 +57,7 @@ struct SignInView: View {
                     )
             }
             Button {
-                Task {
-                    await authViewModel.signIn(email: email, password: password)
-                    if authViewModel.errorMessage == nil {
-                        rememberedEmail = email
-                        rememberedPassword = password
-                    }
-                }
+                Task { await performSignIn() }
             } label: {
                 Text("Sign In")
                     .font(.headline.weight(.semibold))
@@ -61,6 +67,14 @@ struct SignInView: View {
             .controlSize(.large)
             .tint(AppTheme.brandMaroon)
         }
+        .toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button("Done") {
+                    focusedField = nil
+                }
+            }
+        }
         .onAppear {
             if email.isEmpty {
                 email = rememberedEmail
@@ -68,6 +82,14 @@ struct SignInView: View {
             if password.isEmpty {
                 password = rememberedPassword
             }
+        }
+    }
+
+    private func performSignIn() async {
+        await authViewModel.signIn(email: email, password: password)
+        if authViewModel.errorMessage == nil {
+            rememberedEmail = email
+            rememberedPassword = password
         }
     }
 }

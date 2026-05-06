@@ -19,6 +19,12 @@ struct NewProjectView: View {
     @State private var pickedItem: PhotosPickerItem?
     @State private var image: UIImage?
 
+    private enum Field: Hashable {
+        case title, tools, description, url
+    }
+
+    @FocusState private var focusedField: Field?
+
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
@@ -28,34 +34,47 @@ struct NewProjectView: View {
                     subtitle: "Highlight tools, screenshots, or links."
                 )
                 Form {
-                Section("Project") {
-                    TextField("Title", text: $title)
-                    Picker("Program tag", selection: $programTag) {
-                        ForEach(Program.allCases) { p in
-                            Text(p.rawValue).tag(p)
+                    Section("Project") {
+                        TextField("Title", text: $title)
+                            .focused($focusedField, equals: .title)
+                            .submitLabel(.next)
+                            .onSubmit { focusedField = .tools }
+                        Picker("Program tag", selection: $programTag) {
+                            ForEach(Program.allCases) { p in
+                                Text(p.rawValue).tag(p)
+                            }
+                        }
+                        TextField("Tools (comma-separated)", text: $toolsText)
+                            .focused($focusedField, equals: .tools)
+                            .submitLabel(.next)
+                            .onSubmit { focusedField = .description }
+                        TextField("Description", text: $descriptionText, axis: .vertical)
+                            .focused($focusedField, equals: .description)
+                            .lineLimit(4 ... 10)
+                        TextField("Project link (optional)", text: $projectURL)
+                            .focused($focusedField, equals: .url)
+                            .textInputAutocapitalization(.never)
+                            .keyboardType(.URL)
+                            .submitLabel(.done)
+                            .onSubmit { focusedField = nil }
+                    }
+                    Section {
+                        PhotosPicker(selection: $pickedItem, matching: .images) {
+                            Label("Screenshot / photo (optional)", systemImage: "photo.on.rectangle")
+                        }
+                        if let image {
+                            Image(uiImage: image)
+                                .resizable()
+                                .scaledToFit()
+                                .frame(maxHeight: 180)
                         }
                     }
-                    TextField("Tools (comma-separated)", text: $toolsText)
-                    TextField("Description", text: $descriptionText, axis: .vertical)
-                        .lineLimit(4 ... 10)
-                    TextField("Project link (optional)", text: $projectURL)
-                        .textInputAutocapitalization(.never)
-                        .keyboardType(.URL)
                 }
-                Section {
-                    PhotosPicker(selection: $pickedItem, matching: .images) {
-                        Label("Screenshot / photo (optional)", systemImage: "photo.on.rectangle")
-                    }
-                    if let image {
-                        Image(uiImage: image)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(maxHeight: 180)
-                    }
-                }
-                }
+                .scrollDismissesKeyboard(.interactively)
             }
             .navigationTitle("New project")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(.visible, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
@@ -81,6 +100,12 @@ struct NewProjectView: View {
                         }
                     }
                     .disabled(!canPost)
+                }
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Done") {
+                        focusedField = nil
+                    }
                 }
             }
             .onChange(of: pickedItem) { _, newItem in

@@ -16,7 +16,7 @@ struct ProjectsListView: View {
 
     private var featuredProjects: [CompletedProject] {
         viewModel.filteredProjects
-            .filter { ($0.imageURL ?? "").isEmpty == false }
+            .filter { ($0.imageData?.isEmpty == false) || ($0.imageURL?.isEmpty == false) }
             .sorted { $0.postedAt > $1.postedAt }
             .prefix(8)
             .map { $0 }
@@ -72,12 +72,7 @@ struct ProjectsListView: View {
 
             LazyVStack(spacing: AppTheme.Spacing.md) {
                 ForEach(bucket.items) { project in
-                    NavigationLink {
-                        ProjectDetailView(project: project)
-                    } label: {
-                        ProjectRowView(project: project)
-                    }
-                    .buttonStyle(.plain)
+                    ProjectRowView(project: project)
                 }
             }
             .padding(.horizontal, AppTheme.screenPadding)

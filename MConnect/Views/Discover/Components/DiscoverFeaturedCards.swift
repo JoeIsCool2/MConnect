@@ -44,22 +44,9 @@ struct DiscoverProjectFeaturedCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Group {
-                if let urlString = project.imageURL, let url = URL(string: urlString) {
-                    AsyncImage(url: url) { phase in
-                        switch phase {
-                        case .success(let image):
-                            image
-                                .resizable()
-                                .scaledToFill()
-                        default:
-                            Color(.tertiarySystemFill)
-                                .overlay { ProgressView() }
-                        }
-                    }
-                } else {
-                    Color(.tertiarySystemFill)
-                }
+            ProjectImageView(imageData: project.imageData, imageURL: project.imageURL, contentMode: .fill) {
+                Color(.tertiarySystemFill)
+                    .overlay { Image(systemName: "photo").foregroundStyle(.secondary) }
             }
             .frame(height: 158)
             .frame(maxWidth: .infinity)

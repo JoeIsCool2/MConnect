@@ -39,7 +39,7 @@ struct DiscoverTabView: View {
                     ZStack(alignment: .top) {
                         LinearGradient(
                             colors: [
-                                AppTheme.categoryColor(for: segment).opacity(0.1),
+                                AppTheme.headerWashAccent(AppTheme.categoryColor(for: segment)),
                                 Color.clear
                             ],
                             startPoint: .top,
@@ -61,10 +61,6 @@ struct DiscoverTabView: View {
                         }
                     }
 
-                    DemoModeBanner()
-                        .padding(.horizontal, AppTheme.screenPadding)
-                        .padding(.top, AppTheme.Layout.feedTopInset)
-
                     Group {
                         switch segment {
                         case .jobs:
@@ -77,9 +73,11 @@ struct DiscoverTabView: View {
                             MeetupsListView(viewModel: meetupsVM, segment: .meetups, onCompose: { composeKind = .meetup })
                         }
                     }
+                    .id(segment)
                     .tint(AppTheme.categoryColor(for: segment))
                     .transition(.opacity.combined(with: .move(edge: .trailing)))
                     .animation(.spring(response: 0.4, dampingFraction: 0.85), value: segment)
+                    .padding(.top, AppTheme.Layout.feedTopInset)
                     .padding(.top, AppTheme.Spacing.sm)
                 }
             }
@@ -99,7 +97,7 @@ struct DiscoverTabView: View {
                     } label: {
                         Image(systemName: "plus")
                             .font(.system(size: 17, weight: .bold))
-                            .foregroundStyle(AppTheme.brandWhite)
+                            .foregroundStyle(AppTheme.textOnBrand)
                             .frame(width: 34, height: 34)
                             .background(AppTheme.brandMaroon, in: Circle())
                     }

@@ -4,6 +4,7 @@
 //
 
 import SwiftUI
+import UIKit
 
 enum AppTheme {
     enum Spacing {
@@ -57,8 +58,12 @@ enum AppTheme {
 
     // MARK: - Surfaces (readability + cohesion)
 
-    /// Card hairlines that stay visible in light and dark mode.
-    static let cardHairline = Color.primary.opacity(0.085)
+    /// Card hairlines tuned per color scheme for clearer dark-mode separation.
+    static let cardHairline = Color(
+        UIColor { trait in
+            UIColor.label.withAlphaComponent(trait.userInterfaceStyle == .dark ? 0.22 : 0.085)
+        }
+    )
 
     /// Soft accent washes for pills, banners, and chips on grouped backgrounds.
     enum AccentFillStrength {
@@ -82,11 +87,58 @@ enum AppTheme {
     }
 
     static func accentFill(_ accent: Color, strength: AccentFillStrength = .standard) -> Color {
-        accent.opacity(strength.opacity)
+        Color(
+            UIColor { trait in
+                let alpha = strength.opacity
+                let adjusted = trait.userInterfaceStyle == .dark ? min(alpha * 1.25, 0.34) : alpha
+                return UIColor(accent).withAlphaComponent(adjusted)
+            }
+        )
     }
 
-    /// Maroon outline on auth/input cards — consistent hint without heavy chrome.
-    static let brandChromeOutline = brandMaroon.opacity(0.18)
+    /// Maroon outline on auth/input cards — slightly stronger in dark mode.
+    static let brandChromeOutline = Color(
+        UIColor { trait in
+            UIColor(brandMaroon).withAlphaComponent(trait.userInterfaceStyle == .dark ? 0.34 : 0.18)
+        }
+    )
+
+    /// Text and icons on solid maroon fills (bubbles, badges, toolbar buttons).
+    static let textOnBrand = Color.white
+
+    /// Top-of-screen tint used behind nav + hero clusters (Discover, Events, Profile).
+    static func headerWashAccent(_ accent: Color) -> Color {
+        Color(
+            UIColor { trait in
+                let a: CGFloat = trait.userInterfaceStyle == .dark ? 0.20 : 0.10
+                return UIColor(accent).withAlphaComponent(a)
+            }
+        )
+    }
+
+    /// Thin vertical rules between stat cells / compact columns.
+    static let softStructuralDivider = Color(
+        UIColor { trait in
+            UIColor.label.withAlphaComponent(trait.userInterfaceStyle == .dark ? 0.22 : 0.10)
+        }
+    )
+
+    /// Black-based shadows read correctly in light and dark (avoid `primary` tint, which inverts).
+    static let elevatedSurfaceShadow = Color(
+        UIColor { trait in
+            trait.userInterfaceStyle == .dark
+                ? UIColor.black.withAlphaComponent(0.50)
+                : UIColor.black.withAlphaComponent(0.12)
+        }
+    )
+
+    static let compactLiftShadow = Color(
+        UIColor { trait in
+            trait.userInterfaceStyle == .dark
+                ? UIColor.black.withAlphaComponent(0.40)
+                : UIColor.black.withAlphaComponent(0.09)
+        }
+    )
 
     /// Accent frame on horizontal profile rails.
     static func railCardOutline(_ accent: Color) -> Color {

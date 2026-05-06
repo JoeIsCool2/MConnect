@@ -24,6 +24,7 @@ struct EmptyStateView: View {
             VStack(spacing: AppTheme.Spacing.sm) {
                 Text(title)
                     .font(.headline.weight(.semibold))
+                    .foregroundStyle(.primary)
                     .multilineTextAlignment(.center)
                 Text(message)
                     .font(.subheadline)

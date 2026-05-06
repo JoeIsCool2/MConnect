@@ -55,21 +55,16 @@ final class ProjectsViewModel {
         image: UIImage?
     ) async {
         errorMessage = nil
-        guard let uid = firebase.currentUserId else {
+        guard firebase.currentUserId != nil else {
             errorMessage = AppError.notAuthenticated.localizedDescription
             return
         }
         isLoading = true
         defer { isLoading = false }
-        var imageURL: String?
+        var encodedImage: String?
         if let image {
-            guard let data = image.jpegData(compressionQuality: 0.85) else {
-                errorMessage = AppError.imageEncodingFailed.localizedDescription
-                return
-            }
             do {
-                let url = try await firebase.uploadImageData(data, userId: uid)
-                imageURL = url.absoluteString
+                encodedImage = try firebase.prepareEmbeddedImageString(image)
             } catch {
                 mapError(error)
                 return
@@ -82,7 +77,8 @@ final class ProjectsViewModel {
             title: title.trimmingCharacters(in: .whitespacesAndNewlines),
             description: description.trimmingCharacters(in: .whitespacesAndNewlines),
             toolsUsed: toolsUsed,
-            imageURL: imageURL,
+            imageURL: nil,
+            imageData: encodedImage,
             projectURL: trimmedURL,
             programTag: programTag,
             postedAt: Date()

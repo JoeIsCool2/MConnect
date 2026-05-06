@@ -129,8 +129,8 @@ struct ConnectListView: View {
                 Text("\(thread.participantIds.count) in this room")
                     .font(.caption.weight(.medium))
                     .foregroundStyle(.secondary)
-                if let latest = viewModel.messages(for: thread.id).last {
-                    Text(latest.text)
+                if let subtitle = subtitlePreview(for: thread) {
+                    Text(subtitle)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .lineLimit(2)
@@ -160,8 +160,8 @@ struct ConnectListView: View {
                         .foregroundStyle(AppTheme.brandMaroon.opacity(0.9))
                         .lineLimit(1)
                 }
-                if let latest = viewModel.messages(for: thread.id).last {
-                    Text(latest.text)
+                if let subtitle = subtitlePreview(for: thread) {
+                    Text(subtitle)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .lineLimit(2)
@@ -171,6 +171,15 @@ struct ConnectListView: View {
             trailingMeta(thread: thread)
         }
         .padding(.vertical, 2)
+    }
+
+    private func subtitlePreview(for thread: ChatThread) -> String? {
+        if let preview = thread.lastMessagePreview?.trimmingCharacters(in: .whitespacesAndNewlines), !preview.isEmpty {
+            return preview
+        }
+        guard let fallback = viewModel.messages(for: thread.id).last?.text else { return nil }
+        let trimmed = fallback.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? nil : trimmed
     }
 
     @ViewBuilder
@@ -184,7 +193,7 @@ struct ConnectListView: View {
             if unread > 0 {
                 Text("\(unread)")
                     .font(.caption.weight(.bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(AppTheme.textOnBrand)
                     .padding(.horizontal, 7)
                     .padding(.vertical, 4)
                     .background(AppTheme.brandMaroon, in: Capsule())

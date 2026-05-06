@@ -1,0 +1,58 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    //
+    // Paths used by the iOS app (see FirebaseManager.Collections):
+    // users, jobs, projects, teammateRequests, meetups, events,
+    // chatThreads (+ subcollection "messages"), notificationPreferences
+    //
+
+    // Any signed-in user may write any user doc (matches seedSampleUsersIfPossible + jobs/posts pattern).
+    match /users/{userId} {
+      allow read, create, update, delete: if isSignedIn();
+    }
+
+    match /jobs/{docId} {
+      allow read, create, update, delete: if isSignedIn();
+    }
+
+    match /projects/{docId} {
+      allow read, create, update, delete: if isSignedIn();
+    }
+
+    // Collection id must match iOS `Collections.teammateRequests` exactly: teammateRequests (camelCase, plural Requests).
+    match /teammateRequests/{docId} {
+      allow read, create, update, delete: if isSignedIn();
+    }
+
+    match /meetups/{docId} {
+      allow read, create, update, delete: if isSignedIn();
+    }
+
+    match /events/{docId} {
+      allow read, create, update, delete: if isSignedIn();
+    }
+
+    //
+    // Chat thread documents live at chatThreads/{threadId}.
+    // Message transcripts live at chatThreads/{threadId}/messages/{messageId}.
+    // Subcollections do NOT inherit parent rules — messages MUST be matched here.
+    //
+    match /chatThreads/{threadId} {
+      allow read, create, update, delete: if isSignedIn();
+
+      match /messages/{messageId} {
+        allow read, create, update, delete: if isSignedIn();
+      }
+    }
+
+    match /notificationPreferences/{userId} {
+      allow read, create, update, delete: if isSignedIn() && request.auth.uid == userId;
+    }
+  }
+}

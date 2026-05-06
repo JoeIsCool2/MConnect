@@ -10,6 +10,7 @@ struct JobsListView: View {
     let segment: DiscoverSegment
     var onCompose: () -> Void
 
+
     private var accent: Color {
         AppTheme.categoryColor(for: segment)
     }
@@ -67,7 +68,9 @@ struct JobsListView: View {
                 .padding(.bottom, AppTheme.Layout.scrollBottomInset)
             }
         }
+
     }
+
 
     @ViewBuilder
     private func bucketSection(_ bucket: (label: String, items: [JobListing])) -> some View {
@@ -79,12 +82,7 @@ struct JobsListView: View {
 
             LazyVStack(spacing: AppTheme.Spacing.md) {
                 ForEach(bucket.items) { job in
-                    NavigationLink {
-                        JobDetailView(job: job)
-                    } label: {
-                        JobRowView(job: job)
-                    }
-                    .buttonStyle(.plain)
+                    JobRowView(job: job)
                 }
             }
             .padding(.horizontal, AppTheme.screenPadding)

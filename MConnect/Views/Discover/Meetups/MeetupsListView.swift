@@ -74,12 +74,7 @@ struct MeetupsListView: View {
 
             LazyVStack(spacing: AppTheme.Spacing.md) {
                 ForEach(bucket.items) { meetup in
-                    NavigationLink {
-                        MeetupDetailView(meetup: meetup)
-                    } label: {
-                        MeetupRowView(meetup: meetup)
-                    }
-                    .buttonStyle(.plain)
+                    MeetupRowView(meetup: meetup)
                 }
             }
             .padding(.horizontal, AppTheme.screenPadding)

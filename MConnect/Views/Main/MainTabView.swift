@@ -3,12 +3,14 @@
 //  MConnect
 //
 
+import Combine
 import SwiftUI
 import UIKit
 
 struct MainTabView: View {
     let authViewModel: AuthViewModel
     @State private var selectedTab: Tab = .discover
+    @State private var keyboardVisible = false
 
     enum Tab: Hashable, CaseIterable {
         case discover
@@ -36,6 +38,8 @@ struct MainTabView: View {
     }
 
     var body: some View {
+        // Fixed VStack splits tab chrome from content — `safeAreaInset` alone often leaves NavigationStack/detail
+        // content laying out behind a custom floating tab bar.
         VStack(spacing: 0) {
             ZStack {
                 DiscoverTabView()
@@ -54,23 +58,39 @@ struct MainTabView: View {
                     .opacity(selectedTab == .profile ? 1 : 0)
                     .allowsHitTesting(selectedTab == .profile)
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-            VStack(spacing: 0) {
-                Rectangle()
-                    .fill(AppTheme.cardHairline)
-                    .frame(height: 1)
-
-                CustomBottomTabBar(selectedTab: $selectedTab)
-                    .padding(.horizontal, AppTheme.screenPadding)
-                    .padding(.top, AppTheme.Spacing.sm - 2)
-                    .padding(.bottom, 2)
+            if !keyboardVisible {
+                bottomChrome
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
             }
-            .background(Color(.systemBackground))
         }
+        .animation(.easeInOut(duration: 0.2), value: keyboardVisible)
         .animation(.easeInOut(duration: 0.18), value: selectedTab)
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
+            keyboardVisible = true
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+            keyboardVisible = false
+        }
         .task {
+            try? await FirebaseManager.shared.syncFirestoreAuthSession()
             await LocalNotificationManager.shared.requestAuthorizationIfNeeded()
         }
+    }
+
+    private var bottomChrome: some View {
+        VStack(spacing: 0) {
+            Rectangle()
+                .fill(AppTheme.cardHairline)
+                .frame(height: 1)
+
+            CustomBottomTabBar(selectedTab: $selectedTab)
+                .padding(.horizontal, AppTheme.screenPadding)
+                .padding(.top, AppTheme.Spacing.sm)
+                .padding(.bottom, AppTheme.Spacing.xs)
+        }
+        .background(Color(.systemBackground))
     }
 }
 
@@ -91,7 +111,7 @@ private struct CustomBottomTabBar: View {
             Capsule()
                 .strokeBorder(AppTheme.cardHairline, lineWidth: 1)
         )
-        .shadow(color: Color.black.opacity(0.1), radius: 8, y: 2)
+        .shadow(color: AppTheme.elevatedSurfaceShadow, radius: 8, y: 2)
     }
 
     private func tabButton(for tab: MainTabView.Tab) -> some View {
@@ -105,7 +125,7 @@ private struct CustomBottomTabBar: View {
                 }
             }
         } label: {
-            VStack(spacing: 3) {
+            VStack(spacing: AppTheme.Spacing.xs) {
                 Image(systemName: tab.icon(isActive: isActive))
                     .font(.system(size: 17, weight: .semibold))
                 Text(tab.title)

@@ -4,6 +4,7 @@
 //
 
 import SwiftUI
+import UIKit
 
 struct ProfileSetupView: View {
     @Bindable var authViewModel: AuthViewModel
@@ -24,11 +25,21 @@ struct ProfileSetupView: View {
                     Text("Tell other students what you study and how you collaborate.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
-                    DesignerPlaceholderView(
-                        slotDescription: "Onboarding illustration",
-                        minHeight: 120,
-                        tint: AppTheme.brandMaroon
-                    )
+                    Group {
+                        if let art = UIImage(named: "onboarding_illustration") {
+                            Image(uiImage: art)
+                                .resizable()
+                                .scaledToFill()
+                        } else {
+                            DesignerPlaceholderView(
+                                slotDescription: "Onboarding illustration",
+                                minHeight: 120,
+                                tint: AppTheme.brandMaroon
+                            )
+                        }
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 120, maxHeight: 150)
+                    .clipShape(RoundedRectangle(cornerRadius: AppTheme.Radius.md, style: .continuous))
                 }
                 .padding(.vertical, AppTheme.Spacing.xs)
                 .listRowInsets(EdgeInsets(top: AppTheme.Spacing.md, leading: AppTheme.Spacing.lg, bottom: AppTheme.Spacing.md, trailing: AppTheme.Spacing.lg))
@@ -64,9 +75,12 @@ struct ProfileSetupView: View {
                 .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
         }
+        .scrollDismissesKeyboard(.interactively)
         .scrollContentBackground(.hidden)
         .background(Color(.systemGroupedBackground))
         .navigationTitle("Setup")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(.visible, for: .navigationBar)
     }
 }
 

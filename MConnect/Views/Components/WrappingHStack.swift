@@ -10,11 +10,18 @@ struct WrappingHStack: Layout {
     var horizontalSpacing: CGFloat = AppTheme.Spacing.sm
     var verticalSpacing: CGFloat = AppTheme.Spacing.sm
 
+    /// SwiftUI often passes `.infinity` for width during layout; treating that as “unbounded” keeps a single row’s intrinsic size instead of collapsing to zero height.
+    private func wrappingWidth(proposal: ProposedViewSize) -> CGFloat {
+        guard let w = proposal.width else { return .greatestFiniteMagnitude }
+        if w.isInfinite { return .greatestFiniteMagnitude }
+        if w > 0 { return w }
+        return .greatestFiniteMagnitude
+    }
+
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let maxWidth = proposal.width ?? .greatestFiniteMagnitude
-        guard maxWidth.isFinite, maxWidth > 0, !subviews.isEmpty else {
-            return CGSize(width: proposal.width ?? 0, height: proposal.height ?? 0)
-        }
+        guard !subviews.isEmpty else { return .zero }
+
+        let maxWidth = wrappingWidth(proposal: proposal)
 
         var rowWidth: CGFloat = 0
         var rowHeight: CGFloat = 0

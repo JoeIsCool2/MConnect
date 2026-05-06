@@ -24,7 +24,7 @@ struct InitialsAvatarView: View {
     var body: some View {
         Text(initials)
             .font(.system(size: size * 0.35, weight: .semibold))
-            .foregroundStyle(AppTheme.brandWhite)
+            .foregroundStyle(AppTheme.textOnBrand)
             .frame(width: size, height: size)
             .background(AppTheme.brandMaroon, in: Circle())
             .overlay(Circle().strokeBorder(borderColor, lineWidth: 3))

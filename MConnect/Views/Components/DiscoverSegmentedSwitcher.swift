@@ -33,9 +33,14 @@ struct DiscoverSegmentedSwitcher: View {
                     .padding(.horizontal, AppTheme.Spacing.xs)
                     .background {
                         if selected {
-                            RoundedRectangle(cornerRadius: AppTheme.Radius.md, style: .continuous)
-                                .fill(AppTheme.accentFill(accent, strength: .subtle))
+                            Capsule()
+                                .fill(Color(.systemBackground))
+                                .shadow(color: AppTheme.compactLiftShadow, radius: 3, y: 1)
                                 .matchedGeometryEffect(id: "segmentPill", in: segmentPill)
+                                .overlay(
+                                    Capsule()
+                                        .strokeBorder(AppTheme.accentFill(accent, strength: .standard), lineWidth: 1)
+                                )
                         }
                     }
                 }
@@ -43,6 +48,11 @@ struct DiscoverSegmentedSwitcher: View {
             }
         }
         .padding(4)
+        .background(Color(.secondarySystemBackground), in: Capsule())
+        .overlay(
+            Capsule()
+                .strokeBorder(AppTheme.cardHairline, lineWidth: 1)
+        )
         .padding(.horizontal, AppTheme.screenPadding)
     }
 }

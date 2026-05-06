@@ -17,6 +17,12 @@ struct NewTeammateView: View {
     @State private var hasDeadline = false
     @State private var deadline = Date()
 
+    private enum Field: Hashable {
+        case title, skills, description, contact
+    }
+
+    @FocusState private var focusedField: Field?
+
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
@@ -26,27 +32,40 @@ struct NewTeammateView: View {
                     subtitle: "Spell out roles, stacks, or meeting cadence."
                 )
                 Form {
-                Section("Request") {
-                    TextField("Title", text: $title)
-                    Picker("Program tag", selection: $programTag) {
-                        ForEach(Program.allCases) { p in
-                            Text(p.rawValue).tag(p)
+                    Section("Request") {
+                        TextField("Title", text: $title)
+                            .focused($focusedField, equals: .title)
+                            .submitLabel(.next)
+                            .onSubmit { focusedField = .skills }
+                        Picker("Program tag", selection: $programTag) {
+                            ForEach(Program.allCases) { p in
+                                Text(p.rawValue).tag(p)
+                            }
+                        }
+                        TextField("Skills needed (comma-separated)", text: $skillsText)
+                            .focused($focusedField, equals: .skills)
+                            .submitLabel(.next)
+                            .onSubmit { focusedField = .description }
+                        TextField("Description", text: $descriptionText, axis: .vertical)
+                            .focused($focusedField, equals: .description)
+                            .lineLimit(4 ... 10)
+                        TextField("Contact email", text: $contactEmail)
+                            .focused($focusedField, equals: .contact)
+                            .textInputAutocapitalization(.never)
+                            .keyboardType(.emailAddress)
+                            .submitLabel(.done)
+                            .onSubmit { focusedField = nil }
+                        Toggle("Target deadline", isOn: $hasDeadline)
+                        if hasDeadline {
+                            DatePicker("Deadline", selection: $deadline, displayedComponents: .date)
                         }
                     }
-                    TextField("Skills needed (comma-separated)", text: $skillsText)
-                    TextField("Description", text: $descriptionText, axis: .vertical)
-                        .lineLimit(4 ... 10)
-                    TextField("Contact email", text: $contactEmail)
-                        .textInputAutocapitalization(.never)
-                        .keyboardType(.emailAddress)
-                    Toggle("Target deadline", isOn: $hasDeadline)
-                    if hasDeadline {
-                        DatePicker("Deadline", selection: $deadline, displayedComponents: .date)
-                    }
                 }
-                }
+                .scrollDismissesKeyboard(.interactively)
             }
             .navigationTitle("New request")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(.visible, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
@@ -72,6 +91,12 @@ struct NewTeammateView: View {
                         }
                     }
                     .disabled(!canPost)
+                }
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Done") {
+                        focusedField = nil
+                    }
                 }
             }
             .alert("Error", isPresented: errorBinding) {

@@ -26,6 +26,8 @@ struct ChatThread: Codable, Identifiable, Hashable {
     var programTag: Program?
     var lastMessageAt: Date
     var unreadCountByUserId: [String: Int]
+    /// Brief preview for inbox rows (Firestore denormalized on send).
+    var lastMessagePreview: String? = nil
     /// When set, DM was opened from a Discover post; show pinned context in the thread.
     var pinnedPost: ChatPostContext?
 }

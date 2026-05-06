@@ -19,6 +19,12 @@ struct NewJobView: View {
     @State private var hasDeadline = false
     @State private var deadline = Date()
 
+    private enum Field: Hashable {
+        case title, role, company, location, description, contact
+    }
+
+    @FocusState private var focusedField: Field?
+
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
@@ -28,31 +34,50 @@ struct NewJobView: View {
                     subtitle: "Something you found, won’t pursue, or that fits another program—not official MTECH HR."
                 )
                 Form {
-                Section("Opening") {
-                    TextField("Title", text: $title, prompt: Text("e.g. Part-time lab assistant"))
-                    TextField("Role / title", text: $role, prompt: Text("What the employer calls the role"))
-                    TextField("Company or team", text: $company)
-                    TextField("Location", text: $location)
-                    Picker("Best for program", selection: $programTag) {
-                        ForEach(Program.allCases) { p in
-                            Text(p.rawValue).tag(p)
+                    Section("Opening") {
+                        TextField("Title", text: $title, prompt: Text("e.g. Part-time lab assistant"))
+                            .focused($focusedField, equals: .title)
+                            .submitLabel(.next)
+                            .onSubmit { focusedField = .role }
+                        TextField("Role / title", text: $role, prompt: Text("What the employer calls the role"))
+                            .focused($focusedField, equals: .role)
+                            .submitLabel(.next)
+                            .onSubmit { focusedField = .company }
+                        TextField("Company or team", text: $company)
+                            .focused($focusedField, equals: .company)
+                            .submitLabel(.next)
+                            .onSubmit { focusedField = .location }
+                        TextField("Location", text: $location)
+                            .focused($focusedField, equals: .location)
+                            .submitLabel(.next)
+                            .onSubmit { focusedField = .description }
+                        Picker("Best for program", selection: $programTag) {
+                            ForEach(Program.allCases) { p in
+                                Text(p.rawValue).tag(p)
+                            }
+                        }
+                    }
+                    Section("Details") {
+                        TextField("How you found it & why you’re sharing", text: $descriptionText, axis: .vertical)
+                            .focused($focusedField, equals: .description)
+                            .lineLimit(3 ... 8)
+                        TextField("Contact email", text: $contactEmail)
+                            .focused($focusedField, equals: .contact)
+                            .textInputAutocapitalization(.never)
+                            .keyboardType(.emailAddress)
+                            .submitLabel(.done)
+                            .onSubmit { focusedField = nil }
+                        Toggle("Application deadline", isOn: $hasDeadline)
+                        if hasDeadline {
+                            DatePicker("Deadline", selection: $deadline, displayedComponents: .date)
                         }
                     }
                 }
-                Section("Details") {
-                    TextField("How you found it & why you’re sharing", text: $descriptionText, axis: .vertical)
-                        .lineLimit(3 ... 8)
-                    TextField("Contact email", text: $contactEmail)
-                        .textInputAutocapitalization(.never)
-                        .keyboardType(.emailAddress)
-                    Toggle("Application deadline", isOn: $hasDeadline)
-                    if hasDeadline {
-                        DatePicker("Deadline", selection: $deadline, displayedComponents: .date)
-                    }
-                }
-                }
+                .scrollDismissesKeyboard(.interactively)
             }
             .navigationTitle("Share opening")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(.visible, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
@@ -76,6 +101,12 @@ struct NewJobView: View {
                         }
                     }
                     .disabled(!canPost)
+                }
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Done") {
+                        focusedField = nil
+                    }
                 }
             }
             .alert("Error", isPresented: errorBinding) {

@@ -16,7 +16,7 @@ struct EventsListView: View {
                 VStack(spacing: 0) {
                     ZStack(alignment: .top) {
                         LinearGradient(
-                            colors: [brand.opacity(0.1), Color.clear],
+                            colors: [AppTheme.headerWashAccent(brand), Color.clear],
                             startPoint: .top,
                             endPoint: .bottom
                         )
@@ -131,7 +131,12 @@ struct EventsListView: View {
 
             LazyVStack(spacing: AppTheme.Spacing.md) {
                 ForEach(events) { event in
-                    EventRowCard(event: event)
+                    NavigationLink {
+                        EventDetailView(event: event)
+                    } label: {
+                        EventRowCard(event: event)
+                    }
+                    .buttonStyle(.plain)
                 }
             }
             .padding(.horizontal, AppTheme.screenPadding)
@@ -258,8 +263,13 @@ private struct EventsComingUpCarousel: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: AppTheme.Spacing.md) {
                         ForEach(events) { event in
-                            EventComingUpCard(event: event)
-                                .frame(width: 260)
+                            NavigationLink {
+                                EventDetailView(event: event)
+                            } label: {
+                                EventComingUpCard(event: event)
+                            }
+                            .buttonStyle(.plain)
+                            .frame(width: 260)
                         }
                     }
                     .padding(.leading, AppTheme.screenPadding)

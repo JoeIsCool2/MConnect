@@ -4,6 +4,7 @@
 //
 
 import SwiftUI
+import UIKit
 
 struct ProfileView: View {
     let authViewModel: AuthViewModel
@@ -17,7 +18,7 @@ struct ProfileView: View {
             ScrollView {
                 VStack(spacing: 0) {
                     LinearGradient(
-                        colors: [brand.opacity(0.12), Color.clear],
+                        colors: [AppTheme.headerWashAccent(brand), Color.clear],
                         startPoint: .top,
                         endPoint: .bottom
                     )
@@ -189,11 +190,21 @@ struct ProfileView: View {
         let stripHeight: CGFloat = 120
 
         return VStack(spacing: 0) {
-            DesignerPlaceholderView(
-                slotDescription: "profile cover banner art",
-                minHeight: 110,
-                tint: AppTheme.brandWhite.opacity(0.85)
-            )
+            Group {
+                if let art = UIImage(named: "profile_cover_banner") {
+                    Image(uiImage: art)
+                        .resizable()
+                        .scaledToFill()
+                } else {
+                    DesignerPlaceholderView(
+                        slotDescription: "profile cover banner art",
+                        minHeight: 110,
+                        tint: AppTheme.brandWhite.opacity(0.85)
+                    )
+                }
+            }
+            .frame(maxWidth: .infinity, minHeight: 110, maxHeight: 130)
+            .clipped()
 
             ZStack(alignment: .topLeading) {
                 AppTheme.brandHeroGradient
@@ -202,7 +213,7 @@ struct ProfileView: View {
                 HStack(alignment: .top, spacing: AppTheme.Spacing.md) {
                     InitialsAvatarView(name: user.name, size: 82, borderColor: AppTheme.brandWhite)
                         .offset(y: -46)
-                        .shadow(color: Color.black.opacity(0.15), radius: 8, y: 4)
+                        .shadow(color: AppTheme.compactLiftShadow, radius: 8, y: 4)
 
                     VStack(alignment: .leading, spacing: AppTheme.Spacing.sm) {
                         Text(user.name)
@@ -236,7 +247,7 @@ struct ProfileView: View {
             RoundedRectangle(cornerRadius: AppTheme.Radius.xl, style: .continuous)
                 .strokeBorder(AppTheme.brandWhite.opacity(0.28), lineWidth: 1)
         )
-        .shadow(color: Color.black.opacity(0.08), radius: 16, y: 8)
+        .shadow(color: AppTheme.elevatedSurfaceShadow, radius: 16, y: 8)
         .padding(.horizontal, AppTheme.screenPadding)
     }
 
@@ -302,7 +313,7 @@ private struct ProfileActivitySummaryCard: View {
 
     private var divider: some View {
         Rectangle()
-            .fill(Color.primary.opacity(0.08))
+            .fill(AppTheme.softStructuralDivider)
             .frame(width: 1)
             .padding(.vertical, AppTheme.Spacing.xs)
     }
